@@ -105,3 +105,7 @@ This is an independent community project and is not affiliated with or endorsed 
 ### November 2026: Light default and quality safeguards
 
 Light and Indra Direct are selected by default for both new and upgraded Windows and Linux installations (20 FPS, up to 2 OCR threads). A one-time migration updates these two preferences without touching capture area, other settings or saved sessions; subsequent user selections are preserved. Full remains available for FFV1 video, independent Reanalyze and Replay Live. An **opaque black DDO Combat Log background is required** for reliable OCR. The analyzer warns about nonblack backgrounds and improves wrapped damage/sneak attack parsing, B/8 numeric OCR verification and event coverage diagnostics.
+
+### December 2026: Direct model compatibility and Combat prefix fixes
+
+Direct OCR uses the verified Indra v1.1.0 recognition model and metadata in a separate application-local directory. Both SHA-256 digests and the ONNX input/output contract are checked. Compatible existing files are copied; otherwise the pinned snapshot is downloaded. Indra Full and its shared cache are not changed. Continuous live helper errors, tracebacks and exit codes are written to `_internal/continuous_live.log`; repeated unexpected exits pause automatic restarts instead of flashing the overlay indefinitely. Live and post-analysis parsers recognize the observed Indra Full `¡Combat):` OCR variant, including attack and critical confirmation boundaries.

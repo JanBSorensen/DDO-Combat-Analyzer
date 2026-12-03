@@ -19,7 +19,7 @@ OUTGOING_END_RE = re.compile(
     rf"{NUM_TOKEN_WITH_B}\s+points?\s+of\s+"
     rf"(?:[A-Za-z][A-Za-z -]*?\s+)?damage\b", re.I)
 COMBAT_START_RE = re.compile(
-    r"^\s*(?:V\s+)?[|\[\]{}Il1:;`'\".,_\-„“”]{0,3}\s*\(?\s*Combat\s*\)?\s*:", re.I)
+    r"^\s*(?:V\s+)?[|\[\]{}Il1:;`'\".,_\-„“”¡]{0,3}\s*\(?\s*Combat\s*\)?\s*:", re.I)
 OUTGOING_CANDIDATE_RE = re.compile(
     r"\bYou\s+(?:sneak\s+attack|hit)\s+.+?\s+for\s+", re.I)
 

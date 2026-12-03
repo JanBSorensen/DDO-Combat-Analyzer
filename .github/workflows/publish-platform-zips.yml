@@ -163,6 +163,9 @@ jobs:
           - **Unparsed damage audit (2026-11-21):** Count credible outgoing, fully blocked and incoming damage starts separately. Ignore unrelated buffs and heals that only mention the word 'damage'; save per-line evidence to damage_parse_audit.csv.
           - **Zero-damage mitigation fix:** Parse 'You grazed ... but did no damage' and record blocked amounts without adding fictitious damage or changing DPS.
           - **Regression tests:** New parser/quality tests for both Windows and Linux, including the Demogorgon 312-point blocked grazing hit.
+          - **Direct OCR model fix (2026-12-03):** Pin both the recognition model and metadata to the verified Indra v1.1.0 snapshot in an isolated folder; reject incompatible cached models and check the ONNX API at startup. Indra Full remains unchanged.
+          - **Live diagnostics:** Capture exceptions and exit codes in continuous_live.log; pause repeated unexpected restarts.
+          - **Combat prefix:** Recognize the Indra Full ¡Combat): OCR variant in live APM, wrapped combat messages and critical confirmation parsing.
           - **New:** Indra Direct ONNX recognition-only OCR is the default on Windows and Linux, with Indra Full still available as fallback.
           - **Light:** 20-FPS OCR tracking, at most 2 OCR threads, no FFmpeg/video capture or redundant screenshot diagnostics. Saved live OCR supports rebuilding reports, not independent video reanalysis.
           - **Defaults on NEW and UPDATED installations:** Light and Indra Direct. A one-time migration applies these settings to saved configurations, retaining capture area, other settings and session history. Future user changes are preserved.

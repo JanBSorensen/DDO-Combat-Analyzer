@@ -13,6 +13,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import direct_model_pin as _pin
 
 HERE = Path(__file__).resolve().parent
 
@@ -63,26 +64,11 @@ def candidate_model_dirs():
 
 
 def valid_model_dir(path):
-    try:
-        folder = Path(path)
-        rec, meta = folder / 'rec.onnx', folder / 'meta.json'
-        if rec.stat().st_size < 1_000_000:
-            return False
-        obj = json.loads(meta.read_text(encoding='utf-8'))
-        vocab = obj['vocab']
-        if isinstance(vocab, str):
-            vocab = json.loads(vocab)
-        return (isinstance(vocab['chars'], list) and len(vocab['chars']) > 1
-                and int(vocab['blank']) == 0 and int(obj.get('rec_height', 32)) > 0)
-    except (OSError, ValueError, TypeError, KeyError, OverflowError):
-        return False
+    return _pin.is_valid(path)
 
 
 def find_model_dir():
-    for p in candidate_model_dirs():
-        if valid_model_dir(p):
-            return p
-    return None
+    return _pin.find()
 
 
 def availability():
@@ -92,7 +78,7 @@ def availability():
         return False, 'ONNX Runtime is missing. Run platform SETUP or inspect direct_setup.log.'
     p = find_model_dir()
     if p is None:
-        return False, 'Indra rec.onnx + meta.json not found. Run platform SETUP or inspect direct_setup.log.'
+        return False, 'Pinned Indra Direct v1.1.0 model missing or invalid. Run platform SETUP or inspect direct_setup.log.'
     return True, f'Direct ONNX model: {p}'
 
 
@@ -144,7 +130,7 @@ class DirectIndraRecognizer:
         import onnxruntime as ort
         folder = Path(model_dir) if model_dir is not None else find_model_dir()
         if folder is None or not valid_model_dir(folder):
-            raise FileNotFoundError('No complete Indra rec.onnx / meta.json; run SETUP.')
+            raise FileNotFoundError('Pinned Indra Direct v1.1.0 model missing or invalid; run SETUP.')
         meta = json.loads((folder / 'meta.json').read_text(encoding='utf-8'))
         vocab = meta['vocab']
         if isinstance(vocab, str):
@@ -161,6 +147,7 @@ class DirectIndraRecognizer:
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = session if session is not None else ort.InferenceSession(
             str(folder / 'rec.onnx'), sess_options=options, providers=['CPUExecutionProvider'])
+        _pin.check_session(self.session)
         self.model_dir = str(folder)
 
     def recognize_batch(self, lines, variant=0):

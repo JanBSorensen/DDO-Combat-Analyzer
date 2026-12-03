@@ -17,9 +17,9 @@ MAX_WRAP_LAG = 0.75
 
 ATTACK_START = re.compile(r'\bYou\s+attack\s+', re.IGNORECASE)
 CONFIRM_START = re.compile(r'\bYou\s+roll\s+to\s+confirm\s+a\s+critical\s+on\s+', re.IGNORECASE)
-NEW_COMBAT = re.compile(r'^\s*[|\[\]{}Il1:;`\'".,_\-„“”]{0,4}\s*\(?Combat\)?\s*:', re.IGNORECASE)
+NEW_COMBAT = re.compile(r'^\s*[|\[\]{}Il1:;`\'".,_\-„“”¡]{0,4}\s*\(?Combat\)?\s*:', re.IGNORECASE)
 LIVE_ATTACK_START = re.compile(
-    r'^\s*[|\[\]{}Il1:;`\'".,_\-„“”]{0,4}\s*\(?Combat\)?\s*:\s*You\s+attack\s+',
+    r'^\s*[|\[\]{}Il1:;`\'".,_\-„“”¡]{0,4}\s*\(?Combat\)?\s*:\s*You\s+attack\s+',
     re.IGNORECASE,
 )
 

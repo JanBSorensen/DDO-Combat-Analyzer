@@ -31,3 +31,12 @@ Non-invasive: only screen capture, no game memory access.
 
 Source: https://github.com/JanBSorensen/DDO-Combat-Analyzer
 See LICENSE and THIRD_PARTY_NOTICES.md.
+
+INDRA DIRECT MODEL AND LIVE DIAGNOSTICS
+Direct uses the verified Indra v1.1.0 model in _internal/Models/Indra-Direct-v1.1.0.
+Both rec.onnx and meta.json are SHA-256 checked. Incompatible shared models are
+not used; Indra Full and its cache remain untouched. Existing installations
+prepare the isolated model automatically on startup; inspect direct_setup.log
+if preparation fails. Unexpected live helper exits and OCR tracebacks are logged
+in _internal/continuous_live.log. Three unexpected stops/launch failures within
+60 seconds pause automatic restarts. Restart Analyzer or switch OCR engines.

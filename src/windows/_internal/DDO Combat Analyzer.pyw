@@ -53,6 +53,7 @@ from attack_crit_integrity import (relink_attack_confirmations, assess_attack_in
 from crit_roll_tables import (attack_d20_rows, confirmation_d20_rows, confirmation_summary,
                               observed_confirmation_threshold)
 from direct_indra_onnx import availability as direct_ocr_availability
+import live_process_health as _live_health
 
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 SW_RESTORE = 9
@@ -3293,15 +3294,44 @@ class App(tk.Tk):
             pass
         return False
 
+    def _note_live_failure(self, detail):
+        _live_health.note(detail)
+        recent, blocked = _live_health.failure_budget(
+            getattr(self, '_live_failure_times', []))
+        self._live_failure_times = recent
+        if blocked and not getattr(self, '_live_restart_blocked', False):
+            self._live_restart_blocked = True
+            _live_health.note('Automatic restarts paused after repeated live failures')
+            self.set_status("Live OCR stopped - see continuous_live.log", "#b22222")
+            self.after(0, lambda: messagebox.showwarning(
+                'Live OCR stopped',
+                'Live OCR stopped unexpectedly three times within 60 seconds.\n'
+                'Automatic restarts are paused. Current live results may be incomplete.\n'
+                'See _internal/continuous_live.log for details.\n'
+                'Restart Analyzer or switch OCR engine to try again.'))
+
+    def _note_live_exit(self):
+        proc = self.live_proc
+        if proc is not None and proc.poll() is not None:
+            self._note_live_failure(
+                f'Unexpected live helper exit: pid={proc.pid}, '
+                f'{_live_health.exit_description(proc.returncode)}')
+            self.live_proc = None
+
     def monitor_continuous_live(self):
-        if self.continuous_live_var.get() and not self.suppress_continuous_live:
-            if self.live_proc is None or self.live_proc.poll() is not None:
-                self.live_proc = None
-                self.ensure_continuous_live()
-        self.after(2000, self.monitor_continuous_live)
+        try:
+            if self.continuous_live_var.get() and not self.suppress_continuous_live:
+                self._note_live_exit()
+                if self.live_proc is None:
+                    self.ensure_continuous_live()
+        finally:
+            self.after(2000, self.monitor_continuous_live)
 
     def ensure_continuous_live(self):
         if not self.continuous_live_var.get() or self.suppress_continuous_live:
+            return
+        self._note_live_exit()
+        if getattr(self, '_live_restart_blocked', False):
             return
         if self.ocr_engine == 'indra_direct' and not direct_ocr_availability()[0]:
             return  # First launch can still be installing model/runtime.
@@ -3312,32 +3342,48 @@ class App(tk.Tk):
         if st["missing_python"] or not configured or not cap or not find_ddo_window():
             return
         try:
-            cmd = [sys.executable, str(HERE / "continuous_live.py"), "--parent-pid", str(os.getpid())]
-            self.live_proc = subprocess.Popen(
-                cmd, cwd=str(HERE), stdin=subprocess.PIPE,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                text=True, bufsize=1,
-                creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
+            cmd = [sys.executable, '-X', 'faulthandler', '-u',
+                   str(HERE / "continuous_live.py"), "--parent-pid", str(os.getpid())]
+            with _live_health.open_console() as console:
+                self.live_proc = subprocess.Popen(
+                    cmd, cwd=str(HERE), stdin=subprocess.PIPE,
+                    stdout=console, stderr=subprocess.STDOUT,
+                    text=True, bufsize=1,
+                    creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0,
+                )
+            _live_health.note(f'Live helper started: pid={self.live_proc.pid}, engine={self.ocr_engine}')
         except Exception:
             self.live_proc = None
+            _live_health.note_exception('Live helper launch failed')
+            self._note_live_failure('Live helper launch failed')
 
     def stop_continuous_live(self):
         if self.live_proc is not None:
-            self.send_live_command("SHUTDOWN")
-            try:
-                self.live_proc.wait(timeout=3)
-            except Exception:
+            proc = self.live_proc
+            if proc.poll() is None:
+                self.send_live_command("SHUTDOWN")
                 try:
-                    self.live_proc.terminate()
+                    proc.wait(timeout=3)
                 except Exception:
-                    pass
+                    _live_health.note_exception('Live helper shutdown wait failed')
+                    try:
+                        proc.terminate()
+                        proc.wait(timeout=2)
+                    except Exception:
+                        _live_health.note_exception('Live helper termination failed')
+                _live_health.note(f'Live helper stopped: pid={proc.pid}, '
+                                  f'{_live_health.exit_description(proc.poll())}')
+            else:
+                _live_health.note(f'Live helper already stopped: pid={proc.pid}, '
+                                  f'{_live_health.exit_description(proc.poll())}')
             self.live_proc = None
 
     def on_continuous_live_changed(self):
         enabled = bool(self.continuous_live_var.get())
         save_live_user_settings(continuous_mode=enabled)
         if enabled:
+            self._live_failure_times = []
+            self._live_restart_blocked = False
             self.ensure_continuous_live()
         else:
             self.stop_continuous_live()
@@ -3686,7 +3732,7 @@ class App(tk.Tk):
             log_path = self.recording_session / "live_overlay_stderr.log"
             self.live_log_handle = log_path.open("w", encoding="utf-8")
             cmd = [
-                sys.executable,
+                sys.executable, '-X', 'faulthandler', '-u',
                 str(HERE / "live_overlay.py"),
                 "--session",
                 str(self.recording_session),
@@ -4264,6 +4310,8 @@ class App(tk.Tk):
         try:
             save_live_user_settings(ocr_engine=requested)
             self.ocr_engine = requested
+            self._live_failure_times = []
+            self._live_restart_blocked = False
             if self.continuous_live_var.get():
                 self.stop_continuous_live()
                 self.after(350, self.ensure_continuous_live)

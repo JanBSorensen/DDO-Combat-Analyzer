@@ -12,6 +12,7 @@ import re
 import shutil
 import sys
 import threading
+import traceback
 import time
 from collections import deque
 from pathlib import Path
@@ -1288,6 +1289,7 @@ class LiveEstimator:
         try:
             self.init_live_ocr_engine()
         except Exception as exc:
+            traceback.print_exc()
             self.write_status(ocr_worker_finished=True,
                               worker_error=f'OCR initialization failed: {type(exc).__name__}: {exc}')
             self.update_queue.put(('error', f'OCR initialization failed: {exc}'))
@@ -1328,6 +1330,7 @@ class LiveEstimator:
                 try:
                     texts = self.ocr_indra_batch(items)
                 except Exception as exc:
+                    traceback.print_exc()
                     self.update_queue.put(("error", f"Indra OCR error: {exc}"))
                     for item in items:
                         try:

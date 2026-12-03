@@ -1085,7 +1085,7 @@ def canonical_target(s):
 
 
 COMBAT_MESSAGE_START_RE = re.compile(
-    r"^\s*(?:V\s+)?[|\[\]{}Il1:;`'\".,_\-„“”]{0,3}\s*\(?\s*Combat\s*\)?\s*:",
+    r"^\s*(?:V\s+)?[|\[\]{}Il1:;`'\".,_\-„“”¡]{0,3}\s*\(?\s*Combat\s*\)?\s*:",
     re.IGNORECASE,
 )
 
