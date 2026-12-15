@@ -58,6 +58,11 @@ import live_process_health as _live_health
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 SW_RESTORE = 9
 
+DDO_WINDOW_MODE_GUIDANCE = (
+    "Run DDO in Windowed or Windowed Fullscreen mode.\n"
+    "Do not use Fullscreen (exclusive): the DPS overlay may flash and disappear."
+)
+
 def installed_version_label():
     """Show the exact source revision from the installed GitHub release."""
     revision = local_revision(HERE.parent)
@@ -3469,6 +3474,19 @@ class App(tk.Tk):
                     self.after(250, self.ensure_continuous_live)
             messagebox.showerror("DDO not found", "Start DDO before positioning the overlay.")
             return
+        # The first-run guide already shows this warning before setup starts.
+        # For manual placement, warn while the Analyzer still has focus.
+        if not self.setup_chain_active:
+            parent = self.advanced_window if getattr(self, "_advanced_settings_open", False) else self
+            if not messagebox.askokcancel(
+                "Position DPS overlay",
+                DDO_WINDOW_MODE_GUIDANCE + "\n\n"
+                "If needed, cancel, change the display mode in DDO and try again.\n"
+                "Click OK when DDO is ready.",
+                icon="warning",
+                parent=parent,
+            ):
+                return
         # Placement is done on top of DDO. The helper uses a no-activate window
         # so DDO remains foreground while the overlay is dragged.
         focus_ddo()
@@ -4149,6 +4167,7 @@ class App(tk.Tk):
         ).pack(anchor="w", pady=(0, 12))
 
         guide_text = (
+            DDO_WINDOW_MODE_GUIDANCE + "\n\n"
             "1. Select your Combat Log area\n"
             "   Select only scrolling Combat Log text; exclude the chat input\n"
             "   (Say / Group / Guild / etc.), scrollbar and window borders.\n\n"

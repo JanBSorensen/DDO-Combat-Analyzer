@@ -8,6 +8,15 @@ A dark, opaque Combat Log background gives the most reliable capture and OCR.
 
 ## Windows
 
+### DPS overlay flashes and disappears during positioning
+
+Run DDO in **Windowed** or **Windowed Fullscreen** mode, not Fullscreen
+(exclusive). Exclusive Fullscreen may prevent external overlay windows from
+remaining visible. Change the display mode in DDO and click **Position overlay**
+again in the Analyzer.
+
+### Administrator privileges
+
 The Windows version may request Administrator privileges so the global recording hotkey can work while DDO has focus.
 
 Useful log file:

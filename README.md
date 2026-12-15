@@ -66,6 +66,12 @@ The current code uses:
 
 ## Windows
 
+**Important: Run DDO in Windowed or Windowed Fullscreen mode.**
+Do not use Fullscreen (exclusive). It can prevent the DPS overlay, including
+the yellow-and-black positioning preview, from staying visible. If the preview
+flashes and disappears, switch DDO to Windowed or Windowed Fullscreen and try
+**Position overlay** again.
+
 The Windows version includes:
 
 - GUI launcher

@@ -12,6 +12,12 @@ Then start START DDO Combat Analyzer.cmd.
 Setup installs onnxruntime and downloads/reuses Indra v1.1.0 rec.onnx.
 Model weights are not bundled with this ZIP.
 
+DDO DISPLAY MODE (IMPORTANT)
+Run DDO in Windowed or Windowed Fullscreen mode.
+Do not use Fullscreen (exclusive): the DPS overlay, including the yellow/black
+positioning preview, may flash and disappear. Switch to a supported display
+mode in DDO and then click Position overlay again.
+
 UPGRADING
 The official verified GitHub updater preserves config.json, capture area
 and saved combat sessions. On first launch after upgrading, a one-time
